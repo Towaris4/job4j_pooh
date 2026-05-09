@@ -1,8 +1,12 @@
 package ru.job4j.pooh;
 
-import java.util.concurrent.*;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class QueueSchema implements Schema {
+
     private final ConcurrentHashMap<String, CopyOnWriteArrayList<Receiver>> receivers = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, BlockingQueue<String>> data = new ConcurrentHashMap<>();
     private final Condition condition = new Condition();
@@ -28,6 +32,7 @@ public class QueueSchema implements Schema {
                 var queue = data.getOrDefault(queueKey, new LinkedBlockingQueue<>());
                 var receiversByQueue = receivers.get(queueKey);
                 var it = receiversByQueue.iterator();
+
                 while (it.hasNext()) {
                     var data = queue.poll();
                     if (data != null) {
